@@ -16,16 +16,48 @@ public class PlayerMovement : MonoBehaviour
 
     private Rigidbody2D rb;
     private float moveInput;
+    public bool controlsInverted = false;
+    public bool alteredGravity = false;
+public float alteredGravityScale = 1.5f;
+public bool increasedJump = false;
+public float increasedJumpMultiplier = 1.5f;
+
+private float normalJumpForce;
+
+private float normalGravityScale;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        normalGravityScale = rb.gravityScale;
+        normalJumpForce = jumpForce;
     }
+    
 
     void Update()
     {
         moveInput = Input.GetAxisRaw("Horizontal");
+        if (increasedJump)
+{
+    jumpForce = normalJumpForce * increasedJumpMultiplier;
+}
+else
+{
+    jumpForce = normalJumpForce;
+}
 
+if (controlsInverted)
+{
+    moveInput *= -1;
+}
+if (alteredGravity)
+{
+    rb.gravityScale = alteredGravityScale;
+}
+else
+{
+    rb.gravityScale = normalGravityScale;
+}
         if (Input.GetKeyDown(KeyCode.Space) && IsGrounded())
         {
             Jump();
