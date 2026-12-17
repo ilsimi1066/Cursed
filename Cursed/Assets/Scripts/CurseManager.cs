@@ -5,47 +5,65 @@ using System.Collections.Generic;
 public class CurseManager : MonoBehaviour
 {
     public PlayerMovement player;
+    public CardUI cardUI;
 
     public int maxCurses = 3;
 
     private List<int> activeCurses = new List<int>();
 
- void Update()
- {
-    if (Input.GetKeyDown(KeyCode.S))
-{
-    DrawCurse();
-}
- }
-public void DrawCurse()
-{
-    if (activeCurses.Count >= maxCurses)
-        return;
+    private bool waitingForChoice = false;
 
-    List<int> availableCurses = new List<int>();
-
-    for (int i = 0; i < 3; i++)
-    {
-        if (!activeCurses.Contains(i))
-        {
-            availableCurses.Add(i);
-        }
-    }
-
-    int randomIndex = Random.Range(0, availableCurses.Count);
-    int selectedCurse = availableCurses[randomIndex];
-
-    ApplyCurse(selectedCurse);
-
-    Debug.Log("Carta pescata: " + selectedCurse);
-}
-
-    public void ApplyCurse(int curseID)
+    public void TakeDamage()
     {
         if (activeCurses.Count >= maxCurses)
             return;
 
-        if (activeCurses.Contains(curseID))
+        if (waitingForChoice)
+            return;
+
+        if (activeCurses.Count == 0)
+        {
+            waitingForChoice = true;
+            cardUI.ShowChoice();
+        }
+        else
+        {
+            DrawRandomCurse();
+        }
+    }
+
+    public void ChooseCurse(int curseID)
+    {
+        if (!waitingForChoice)
+            return;
+
+        waitingForChoice = false;
+        ApplyCurse(curseID);
+        cardUI.HideCard();
+    }
+
+    void DrawRandomCurse()
+    {
+        List<int> availableCurses = new List<int>();
+
+        for (int i = 0; i < 3; i++)
+        {
+            if (!activeCurses.Contains(i))
+                availableCurses.Add(i);
+        }
+
+        if (availableCurses.Count == 0)
+            return;
+
+        int randomIndex = Random.Range(0, availableCurses.Count);
+        int selectedCurse = availableCurses[randomIndex];
+
+        ApplyCurse(selectedCurse);
+    }
+
+    void ApplyCurse(int curseID)
+    {
+        if (activeCurses.Count >= maxCurses || activeCurses.Contains(curseID))
             return;
 
         activeCurses.Add(curseID);

@@ -17,11 +17,11 @@ public class GameManager : MonoBehaviour
     {
         if (player.position.y < fallLimit)
         {
-            Respawn();
+            RespawnPlayer();
         }
     }
 
-    void Respawn()
+    public void RespawnPlayer()
     {
         player.position = respawnPosition;
 

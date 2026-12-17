@@ -21,7 +21,7 @@ public class PlayerMovement : MonoBehaviour
 public float alteredGravityScale = 1.5f;
 public bool increasedJump = false;
 public float increasedJumpMultiplier = 1.5f;
-
+public bool movementLocked = false;
 private float normalJumpForce;
 
 private float normalGravityScale;
@@ -36,6 +36,11 @@ private float normalGravityScale;
 
     void Update()
     {
+        if (movementLocked)
+{
+    moveInput = 0;
+    return;
+}
         moveInput = Input.GetAxisRaw("Horizontal");
         if (increasedJump)
 {
@@ -65,12 +70,18 @@ else
     }
 
     void FixedUpdate()
+{
+    if (movementLocked)
     {
-        rb.linearVelocity = new Vector2(
-            moveInput * moveSpeed,
-            rb.linearVelocity.y
-        );
+        rb.linearVelocity = Vector2.zero;
+        return;
     }
+
+    rb.linearVelocity = new Vector2(
+        moveInput * moveSpeed,
+        rb.linearVelocity.y
+    );
+}
 
     void Jump()
     {
