@@ -6,31 +6,57 @@ public class CurseManager : MonoBehaviour
 {
     public PlayerMovement player;
     public CardUI cardUI;
+    public ActiveCursesUI activeCursesUI;
 
     public int maxCurses = 3;
 
     private List<int> activeCurses = new List<int>();
 
     private bool waitingForChoice = false;
+    
+    public bool IsWaitingForChoice
+{
+    get { return waitingForChoice; }
+}
+    public void ResetCurses()
+{
+    activeCurses.Clear();
+activeCursesUI.ResetSlots();
+    waitingForChoice = false;
 
-    public void TakeDamage()
+    player.controlsInverted = false;
+    player.alteredGravity = false;
+    player.increasedJump = false;
+
+    Debug.Log("Maledizioni azzerate!");
+}
+public bool HasMaxCurses()
+{
+    return activeCurses.Count >= maxCurses;
+}
+public bool TakeDamage()
+{
+    if (activeCurses.Count >= maxCurses)
     {
-        if (activeCurses.Count >= maxCurses)
-            return;
-
-        if (waitingForChoice)
-            return;
-
-        if (activeCurses.Count == 0)
-        {
-            waitingForChoice = true;
-            cardUI.ShowChoice();
-        }
-        else
-        {
-            DrawRandomCurse();
-        }
+        Debug.Log("giocatore morto");
+        return true;
     }
+
+    if (waitingForChoice)
+        return false;
+
+    if (activeCurses.Count == 0)
+    {
+        waitingForChoice = true;
+        cardUI.ShowChoice();
+    }
+    else
+    {
+        DrawRandomCurse();
+    }
+
+    return false;
+}
 
     public void ChooseCurse(int curseID)
     {
@@ -82,6 +108,7 @@ public class CurseManager : MonoBehaviour
                 player.increasedJump = true;
                 break;
         }
+        activeCursesUI.ShowCurse(curseID);
 
         Debug.Log("Maledizione applicata! Totale: " + activeCurses.Count);
     }
