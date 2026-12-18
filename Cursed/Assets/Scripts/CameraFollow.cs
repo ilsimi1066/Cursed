@@ -11,6 +11,8 @@ public class CameraFollow : MonoBehaviour
 
     [Header("Camera Look Ahead")]
     public float lookAheadDistance = 2f;
+    [Header("Camera Limits")]
+public float minY = 0f;
 
     private float currentLookAhead = 0f;
     private float lastPlayerX;
@@ -38,7 +40,9 @@ public class CameraFollow : MonoBehaviour
         lastPlayerX = target.position.x;
 
         Vector3 desiredPosition = target.position + offset;
-        desiredPosition.x += currentLookAhead;
+desiredPosition.x += currentLookAhead;
+
+desiredPosition.y = Mathf.Max(desiredPosition.y, minY);
 
         transform.position = Vector3.Lerp(
             transform.position,
@@ -68,7 +72,7 @@ public class CameraFollow : MonoBehaviour
             transform.position = Vector3.Lerp(
                 transform.position,
                 destination,
-                smoothSpeed * Time.deltaTime
+                smoothSpeed * Time.unscaledDeltaTime
             );
 
             yield return null;
@@ -76,13 +80,14 @@ public class CameraFollow : MonoBehaviour
 
         transform.position = destination;
 
-        yield return new WaitForSeconds(duration);
+        yield return new WaitForSecondsRealtime(duration);
 
         focusingOnDoor = false;
         currentLookAhead = 0f;
         lastPlayerX = target.position.x;
 
         focusCoroutine = null;
+        Time.timeScale = 1f;
     }
 }
 

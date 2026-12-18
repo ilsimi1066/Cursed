@@ -5,9 +5,10 @@ public class PlayerMovement : MonoBehaviour
 {
     [Header("Movement")]
     public float moveSpeed = 5f;
-
+public float airMoveSpeed = 3f;
     [Header("Jump")]
     public float jumpForce = 10f;
+    public float jumpCutMultiplier = 0.5f;
 
     [Header("Ground Check")]
     public Transform groundCheck;
@@ -20,7 +21,7 @@ public class PlayerMovement : MonoBehaviour
     public bool alteredGravity = false;
 public float alteredGravityScale = 1.5f;
 public bool increasedJump = false;
-public float increasedJumpMultiplier = 1.5f;
+public float increasedJumpMultiplier = 1f;
 public bool movementLocked = false;
 private float normalJumpForce;
 
@@ -64,9 +65,17 @@ else
     rb.gravityScale = normalGravityScale;
 }
         if (Input.GetKeyDown(KeyCode.Space) && IsGrounded())
-        {
-            Jump();
-        }
+{
+    Jump();
+}
+
+if (Input.GetKeyUp(KeyCode.Space) && rb.linearVelocity.y > 0)
+{
+    rb.linearVelocity = new Vector2(
+        rb.linearVelocity.x,
+        rb.linearVelocity.y * jumpCutMultiplier
+    );
+}
     }
 
     void FixedUpdate()
@@ -77,8 +86,12 @@ else
         return;
     }
 
+    bool grounded = IsGrounded();
+
+    float currentSpeed = grounded ? moveSpeed : airMoveSpeed;
+
     rb.linearVelocity = new Vector2(
-        moveInput * moveSpeed,
+        moveInput * currentSpeed,
         rb.linearVelocity.y
     );
 }

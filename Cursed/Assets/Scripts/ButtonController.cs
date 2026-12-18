@@ -1,6 +1,6 @@
 
 using UnityEngine;
-
+using System.Collections;
 public class ButtonController : MonoBehaviour
 {
     public GameObject buttonUp;
@@ -15,27 +15,27 @@ public class ButtonController : MonoBehaviour
     private bool pressed = false;
 
     private void OnTriggerEnter2D(Collider2D collision)
-    {
-        if (pressed) return;
-
-        if (collision.CompareTag("Player"))
-        {
-            pressed = true;
-
-            buttonUp.SetActive(false);
-            buttonDown.SetActive(true);
-
-            Invoke(nameof(OpenDoorDelayed), 1f);
-
-            cameraFollow.FocusOnDoor(
-                doorCameraPoint,
-                cameraDuration
-            );
-            
-        }
-    }
-    private void OpenDoorDelayed()
 {
+    if (pressed) return;
+
+    if (collision.CompareTag("Player"))
+    {
+        pressed = true;
+
+        buttonUp.SetActive(false);
+        buttonDown.SetActive(true);
+
+        Time.timeScale = 0f;
+
+        cameraFollow.FocusOnDoor(doorCameraPoint, cameraDuration);
+
+        StartCoroutine(OpenDoorDelayed());
+    }
+}
+
+private IEnumerator OpenDoorDelayed()
+{
+    yield return new WaitForSecondsRealtime(1f);
     linkedDoor.OpenDoor();
 }
 }
