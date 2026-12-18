@@ -2,6 +2,7 @@
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
+using System.Collections;
 
 public class CardUI : MonoBehaviour
 {
@@ -33,6 +34,10 @@ public class CardUI : MonoBehaviour
     public void ShowChoice()
 {
     cardPanel.SetActive(true);
+    for (int i = 0; i < cardButtons.Length; i++)
+{
+    cardButtons[i].gameObject.SetActive(true);
+}
     player.movementLocked = true;
 
     Rigidbody2D rb = player.GetComponent<Rigidbody2D>();
@@ -47,14 +52,29 @@ public class CardUI : MonoBehaviour
     }
 }
 
-    public void HideCard()
+    
+public void HideCard(int selectedCurse)
+{
+    for (int i = 0; i < cardButtons.Length; i++)
     {
-        cardPanel.SetActive(false);
-        player.movementLocked = false;
-
-        Rigidbody2D rb = player.GetComponent<Rigidbody2D>();
-        rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+        if (i != selectedCurse)
+        {
+            cardButtons[i].gameObject.SetActive(false);
+        }
     }
+
+    StartCoroutine(HideCardAfterDelay());
+}
+IEnumerator HideCardAfterDelay()
+{
+    yield return new WaitForSeconds(2.5f);
+
+    cardPanel.SetActive(false);
+    player.movementLocked = false;
+
+    Rigidbody2D rb = player.GetComponent<Rigidbody2D>();
+    rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+}
 }
 
 

@@ -7,7 +7,7 @@ public class CurseManager : MonoBehaviour
     public PlayerMovement player;
     public CardUI cardUI;
     public ActiveCursesUI activeCursesUI;
-
+public CurseFlash curseFlash;
     public int maxCurses = 3;
 
     private List<int> activeCurses = new List<int>();
@@ -65,7 +65,7 @@ public bool TakeDamage()
 
         waitingForChoice = false;
         ApplyCurse(curseID);
-        cardUI.HideCard();
+       cardUI.HideCard(curseID);
     }
 
     void DrawRandomCurse()
@@ -87,29 +87,42 @@ public bool TakeDamage()
         ApplyCurse(selectedCurse);
     }
 
-    void ApplyCurse(int curseID)
+    
+void ApplyCurse(int curseID)
+{
+    if (activeCurses.Count >= maxCurses || activeCurses.Contains(curseID))
+        return;
+
+    activeCurses.Add(curseID);
+    curseFlash.PlayFlash();
+
+    string curseName = "";
+    string curseDescription = "";
+
+    switch (curseID)
     {
-        if (activeCurses.Count >= maxCurses || activeCurses.Contains(curseID))
-            return;
+        case 0:
+            player.controlsInverted = true;
+            curseName = "CONTROLLI INVERTITI";
+            curseDescription = "I comandi destra e sinistra sono invertiti.";
+            break;
 
-        activeCurses.Add(curseID);
+        case 1:
+            player.alteredGravity = true;
+            curseName = "GRAVITA ALTERATA";
+            curseDescription = "La caduta del personaggio è più lenta.";
+            break;
 
-        switch (curseID)
-        {
-            case 0:
-                player.controlsInverted = true;
-                break;
-
-            case 1:
-                player.alteredGravity = true;
-                break;
-
-            case 2:
-                player.increasedJump = true;
-                break;
-        }
-        activeCursesUI.ShowCurse(curseID);
-
-        Debug.Log("Maledizione applicata! Totale: " + activeCurses.Count);
+        case 2:
+            player.increasedJump = true;
+            curseName = "SALTO AUMENTATO";
+            curseDescription = "Il personaggio può saltare più in alto.";
+            break;
     }
+
+    activeCursesUI.ShowCurse(curseID);
+
+    Debug.Log("Maledizione applicata! Totale: " + activeCurses.Count);
+}
+
 }
