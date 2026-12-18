@@ -7,56 +7,59 @@ public class CurseManager : MonoBehaviour
     public PlayerMovement player;
     public CardUI cardUI;
     public ActiveCursesUI activeCursesUI;
-public CurseFlash curseFlash;
+    public CurseFlash curseFlash;
+
     public int maxCurses = 3;
 
     private List<int> activeCurses = new List<int>();
-
     private bool waitingForChoice = false;
-    
+
     public bool IsWaitingForChoice
-{
-    get { return waitingForChoice; }
-}
+    {
+        get { return waitingForChoice; }
+    }
+
     public void ResetCurses()
-{
-    activeCurses.Clear();
-activeCursesUI.ResetSlots();
-    waitingForChoice = false;
-
-    player.controlsInverted = false;
-    player.alteredGravity = false;
-    player.increasedJump = false;
-
-    Debug.Log("Maledizioni azzerate!");
-}
-public bool HasMaxCurses()
-{
-    return activeCurses.Count >= maxCurses;
-}
-public bool TakeDamage()
-{
-    if (activeCurses.Count >= maxCurses)
     {
-        Debug.Log("giocatore morto");
-        return true;
+        activeCurses.Clear();
+        activeCursesUI.ResetSlots();
+        waitingForChoice = false;
+
+        player.controlsInverted = false;
+        player.alteredGravity = false;
+        player.increasedJump = false;
+
+        Debug.Log("Maledizioni azzerate!");
     }
 
-    if (waitingForChoice)
+    public bool HasMaxCurses()
+    {
+        return activeCurses.Count >= maxCurses;
+    }
+
+    public bool TakeDamage()
+    {
+        if (activeCurses.Count >= maxCurses)
+        {
+            Debug.Log("giocatore morto");
+            return true;
+        }
+
+        if (waitingForChoice)
+            return false;
+
+        if (activeCurses.Count == 0)
+        {
+            waitingForChoice = true;
+            cardUI.ShowChoice();
+        }
+        else
+        {
+            DrawRandomCurse();
+        }
+
         return false;
-
-    if (activeCurses.Count == 0)
-    {
-        waitingForChoice = true;
-        cardUI.ShowChoice();
     }
-    else
-    {
-        DrawRandomCurse();
-    }
-
-    return false;
-}
 
     public void ChooseCurse(int curseID)
     {
@@ -64,8 +67,9 @@ public bool TakeDamage()
             return;
 
         waitingForChoice = false;
+
         ApplyCurse(curseID);
-       cardUI.HideCard(curseID);
+        cardUI.HideCard(curseID);
     }
 
     void DrawRandomCurse()
@@ -87,42 +91,35 @@ public bool TakeDamage()
         ApplyCurse(selectedCurse);
     }
 
-    
-void ApplyCurse(int curseID)
-{
-    if (activeCurses.Count >= maxCurses || activeCurses.Contains(curseID))
-        return;
-
-    activeCurses.Add(curseID);
-    curseFlash.PlayFlash();
-
-    string curseName = "";
-    string curseDescription = "";
-
-    switch (curseID)
+    void ApplyCurse(int curseID)
     {
-        case 0:
-            player.controlsInverted = true;
-            curseName = "CONTROLLI INVERTITI";
-            curseDescription = "I comandi destra e sinistra sono invertiti.";
-            break;
+        if (activeCurses.Count >= maxCurses || activeCurses.Contains(curseID))
+            return;
 
-        case 1:
-            player.alteredGravity = true;
-            curseName = "GRAVITA ALTERATA";
-            curseDescription = "La caduta del personaggio è più lenta.";
-            break;
+        activeCurses.Add(curseID);
 
-        case 2:
-            player.increasedJump = true;
-            curseName = "SALTO AUMENTATO";
-            curseDescription = "Il personaggio può saltare più in alto.";
-            break;
+        switch (curseID)
+        {
+            case 0:
+                player.controlsInverted = true;
+                break;
+
+            case 1:
+                player.alteredGravity = true;
+                break;
+
+            case 2:
+                player.increasedJump = true;
+                break;
+
+            default:
+                Debug.LogWarning("ID maledizione non valido: " + curseID);
+                return;
+        }
+
+        curseFlash.PlayFlash();
+        activeCursesUI.ShowCurse(curseID);
+
+        Debug.Log("Maledizione applicata! Totale: " + activeCurses.Count);
     }
-
-    activeCursesUI.ShowCurse(curseID);
-
-    Debug.Log("Maledizione applicata! Totale: " + activeCurses.Count);
-}
-
 }

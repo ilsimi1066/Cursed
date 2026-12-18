@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using System.Collections;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
@@ -63,7 +64,7 @@ public class GameManager : MonoBehaviour
 
         ResetPlayerPhysics();
         StartCoroutine(UnlockDamage());
-
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         Debug.Log("Morte! Livello completamente resettato.");
     }
 

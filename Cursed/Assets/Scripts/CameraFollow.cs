@@ -1,5 +1,7 @@
 
+
 using UnityEngine;
+using System.Collections;
 
 public class CameraFollow : MonoBehaviour
 {
@@ -13,6 +15,9 @@ public class CameraFollow : MonoBehaviour
     private float currentLookAhead = 0f;
     private float lastPlayerX;
 
+    private bool focusingOnDoor = false;
+    private Coroutine focusCoroutine;
+
     void Start()
     {
         lastPlayerX = target.position.x;
@@ -20,6 +25,9 @@ public class CameraFollow : MonoBehaviour
 
     void LateUpdate()
     {
+        if (focusingOnDoor)
+            return;
+
         float movement = target.position.x - lastPlayerX;
 
         if (movement > 0.01f)
@@ -32,12 +40,49 @@ public class CameraFollow : MonoBehaviour
         Vector3 desiredPosition = target.position + offset;
         desiredPosition.x += currentLookAhead;
 
-        Vector3 smoothedPosition = Vector3.Lerp(
+        transform.position = Vector3.Lerp(
             transform.position,
             desiredPosition,
             smoothSpeed * Time.deltaTime
         );
+    }
 
-        transform.position = smoothedPosition;
+    public void FocusOnDoor(Transform doorPoint, float duration)
+    {
+        if (focusCoroutine != null)
+            StopCoroutine(focusCoroutine);
+
+        focusCoroutine = StartCoroutine(
+            ShowDoor(doorPoint, duration)
+        );
+    }
+
+    IEnumerator ShowDoor(Transform doorPoint, float duration)
+    {
+        focusingOnDoor = true;
+
+        Vector3 destination = doorPoint.position + offset;
+
+        while (Vector3.Distance(transform.position, destination) > 0.05f)
+        {
+            transform.position = Vector3.Lerp(
+                transform.position,
+                destination,
+                smoothSpeed * Time.deltaTime
+            );
+
+            yield return null;
+        }
+
+        transform.position = destination;
+
+        yield return new WaitForSeconds(duration);
+
+        focusingOnDoor = false;
+        currentLookAhead = 0f;
+        lastPlayerX = target.position.x;
+
+        focusCoroutine = null;
     }
 }
+
