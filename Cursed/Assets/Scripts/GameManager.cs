@@ -13,6 +13,7 @@ public class GameManager : MonoBehaviour
     private Vector3 startPosition;
 
     private bool damageHandled = false;
+    private bool hasDivineCheckpoint = false;
 
     void Start()
     {
@@ -29,23 +30,23 @@ public class GameManager : MonoBehaviour
     }
 
     public void HandleDamage()
-{
-    if (damageHandled || curseManager.IsWaitingForChoice)
-        return;
-
-    damageHandled = true;
-
-    bool playerDied = curseManager.TakeDamage();
-
-    if (playerDied)
     {
-        Die();
+        if (damageHandled || curseManager.IsWaitingForChoice)
+            return;
+
+        damageHandled = true;
+
+        bool playerDied = curseManager.TakeDamage();
+
+        if (playerDied)
+        {
+            Die();
+        }
+        else
+        {
+            RespawnPlayer();
+        }
     }
-    else
-    {
-        RespawnPlayer();
-    }
-}
 
     public void RespawnPlayer()
     {
@@ -59,13 +60,25 @@ public class GameManager : MonoBehaviour
     {
         curseManager.ResetCurses();
 
-        respawnPosition = startPosition;
-        player.position = startPosition;
+        if (hasDivineCheckpoint)
+        {
+            player.position = respawnPosition;
 
-        ResetPlayerPhysics();
-        StartCoroutine(UnlockDamage());
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-        Debug.Log("Morte! Livello completamente resettato.");
+            ResetPlayerPhysics();
+            StartCoroutine(UnlockDamage());
+
+            Debug.Log("Morte! Ritorno al DivineCheckpoint.");
+        }
+        else
+        {
+            respawnPosition = startPosition;
+
+            SceneManager.LoadScene(
+                SceneManager.GetActiveScene().buildIndex
+            );
+
+            Debug.Log("Morte! Livello completamente resettato.");
+        }
     }
 
     void ResetPlayerPhysics()
@@ -89,4 +102,15 @@ public class GameManager : MonoBehaviour
     {
         respawnPosition = newPosition;
     }
+
+    public void SetDivineCheckpoint(Vector3 newPosition)
+    {
+        respawnPosition = newPosition;
+        hasDivineCheckpoint = true;
+
+        curseManager.ResetCurses();
+
+        Debug.Log("DivineCheckpoint attivato! Maledizioni rimosse.");
+    }
 }
+
