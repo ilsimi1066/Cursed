@@ -1,5 +1,4 @@
 
-
 using UnityEngine;
 using System.Collections;
 
@@ -11,8 +10,9 @@ public class CameraFollow : MonoBehaviour
 
     [Header("Camera Look Ahead")]
     public float lookAheadDistance = 2f;
+
     [Header("Camera Limits")]
-public float minY = 0f;
+    public float minY = 2f;
 
     private float currentLookAhead = 0f;
     private float lastPlayerX;
@@ -40,9 +40,11 @@ public float minY = 0f;
         lastPlayerX = target.position.x;
 
         Vector3 desiredPosition = target.position + offset;
-desiredPosition.x += currentLookAhead;
 
-desiredPosition.y = Mathf.Max(desiredPosition.y, minY);
+        desiredPosition.x += currentLookAhead;
+
+        // Limite verticale dinamico
+        desiredPosition.y = target.position.y + offset.y + 2f;
 
         transform.position = Vector3.Lerp(
             transform.position,
@@ -90,4 +92,3 @@ desiredPosition.y = Mathf.Max(desiredPosition.y, minY);
         Time.timeScale = 1f;
     }
 }
-

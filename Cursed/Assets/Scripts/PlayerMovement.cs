@@ -33,7 +33,7 @@ public class PlayerMovement : MonoBehaviour
     [Header("Curses")]
     public bool controlsInverted = false;
     public bool alteredGravity = false;
-    public float alteredGravityScale = 1.5f;
+    public float alteredGravityScale = 4;
     public bool increasedJump = false;
     public float increasedJumpMultiplier = 1.5f;
     public bool movementLocked = false;
@@ -75,12 +75,6 @@ public class PlayerMovement : MonoBehaviour
         else
             jumpForce = normalJumpForce;
 
-        // Gravità modificata
-        if (alteredGravity)
-            rb.gravityScale = alteredGravityScale;
-        else
-            rb.gravityScale = normalGravityScale;
-
         // Tasto del salto
         KeyCode jumpKey = controlsInverted
             ? KeyCode.S
@@ -116,28 +110,41 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    void FixedUpdate()
+   void FixedUpdate()
+{
+    if (movementLocked)
     {
-        if (movementLocked)
-        {
-            rb.linearVelocity = Vector2.zero;
-            return;
-        }
-
-        if (isDashing)
-            return;
-
-        bool grounded = IsGrounded();
-
-        float currentSpeed = grounded
-            ? moveSpeed
-            : airMoveSpeed;
-
-        rb.linearVelocity = new Vector2(
-            moveInput * currentSpeed,
-            rb.linearVelocity.y
-        );
+        rb.linearVelocity = Vector2.zero;
+        return;
     }
+
+    if (isDashing)
+        return;
+
+    // Gravità modificata
+    if (alteredGravity)
+    {
+        if (rb.linearVelocity.y < 0)
+            rb.gravityScale = alteredGravityScale;
+        else
+            rb.gravityScale = normalGravityScale;
+    }
+    else
+    {
+        rb.gravityScale = normalGravityScale;
+    }
+
+    bool grounded = IsGrounded();
+
+    float currentSpeed = grounded
+        ? moveSpeed
+        : airMoveSpeed;
+
+    rb.linearVelocity = new Vector2(
+        moveInput * currentSpeed,
+        rb.linearVelocity.y
+    );
+}
 
     void Jump()
     {
