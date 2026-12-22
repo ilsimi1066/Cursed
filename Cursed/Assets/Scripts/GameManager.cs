@@ -7,13 +7,15 @@ public class GameManager : MonoBehaviour
 {
     public Transform player;
     public CurseManager curseManager;
+    public LevelResetManager levelResetManager;
     public float fallLimit = -10f;
 
     private Vector3 respawnPosition;
     private Vector3 startPosition;
+    private Vector3 divineCheckpointPosition;
 
-    private bool damageHandled = false;
     private bool hasDivineCheckpoint = false;
+    private bool damageHandled = false;
 
     void Start()
     {
@@ -62,12 +64,16 @@ public class GameManager : MonoBehaviour
 
         if (hasDivineCheckpoint)
         {
-            player.position = respawnPosition;
+            // Ripristina il mondo di gioco
+            levelResetManager.ResetLevel();
+
+            // Riporta il giocatore al Divine Checkpoint
+            player.position = divineCheckpointPosition;
 
             ResetPlayerPhysics();
             StartCoroutine(UnlockDamage());
 
-            Debug.Log("Morte! Ritorno al DivineCheckpoint.");
+            Debug.Log("Morte definitiva: mondo resettato!");
         }
         else
         {
@@ -101,16 +107,21 @@ public class GameManager : MonoBehaviour
     public void SetCheckpoint(Vector3 newPosition)
     {
         respawnPosition = newPosition;
+        Debug.Log("Checkpoint normale raggiunto!");
     }
 
     public void SetDivineCheckpoint(Vector3 newPosition)
     {
-        respawnPosition = newPosition;
+        if (hasDivineCheckpoint)
+            return;
+
         hasDivineCheckpoint = true;
+
+        divineCheckpointPosition = newPosition;
+        respawnPosition = newPosition;
 
         curseManager.ResetCurses();
 
-        Debug.Log("DivineCheckpoint attivato! Maledizioni rimosse.");
+        Debug.Log("Divine Checkpoint attivato!");
     }
 }
-

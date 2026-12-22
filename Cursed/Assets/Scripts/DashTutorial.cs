@@ -1,26 +1,40 @@
 
 using UnityEngine;
+using System.Collections;
 
 public class DashTutorial : MonoBehaviour
 {
     public GameObject tutorialText;
+    public float pauseDuration = 3f;
 
-    private void Start()
-    {
-        tutorialText.SetActive(false);
-    }
+    private bool triggered = false;
 
-    private void OnTriggerEnter2D(Collider2D collision)
+    private void OnTriggerEnter2D(Collider2D other)
     {
-        if (collision.CompareTag("Player"))
+        if (triggered) return;
+
+        if (other.CompareTag("Player"))
         {
+            triggered = true;
+
             tutorialText.SetActive(true);
+
+            Time.timeScale = 0f;
+
+            StartCoroutine(ResumeGame());
         }
     }
 
-    private void OnTriggerExit2D(Collider2D collision)
+    private IEnumerator ResumeGame()
     {
-        if (collision.CompareTag("Player"))
+        yield return new WaitForSecondsRealtime(pauseDuration);
+
+        Time.timeScale = 1f;
+    }
+
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        if (other.CompareTag("Player"))
         {
             tutorialText.SetActive(false);
         }

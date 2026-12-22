@@ -1,7 +1,7 @@
 
 using UnityEngine;
 
-public class Enemy : MonoBehaviour
+public class Enemy : LevelResettable
 {
     [Header("Movement")]
     public float moveSpeed = 2f;
@@ -15,14 +15,21 @@ public class Enemy : MonoBehaviour
     private Vector3 startPosition;
     private int direction = 1;
 
-    void Start()
+    public override void SaveInitialState()
     {
+        base.SaveInitialState();
+
         startPosition = transform.position;
+        direction = 1;
+    }
+
+    protected override void OnReset()
+    {
+        direction = 1;
     }
 
     void Update()
     {
-        // Controllo della distanza percorsa
         if (transform.position.x >= startPosition.x + moveDistance)
         {
             direction = -1;
@@ -32,7 +39,6 @@ public class Enemy : MonoBehaviour
             direction = 1;
         }
 
-        // Controllo del terreno davanti al nemico
         Vector2 checkPosition = new Vector2(
             transform.position.x + direction * 0.5f,
             transform.position.y - 0.45f
@@ -50,7 +56,6 @@ public class Enemy : MonoBehaviour
             direction *= -1;
         }
 
-        // Movimento
         transform.Translate(
             Vector2.right * direction * moveSpeed * Time.deltaTime
         );
@@ -74,10 +79,18 @@ public class Enemy : MonoBehaviour
 
         if (hitFromAbove)
         {
-            Destroy(gameObject);
+            // Disattiva il nemico invece di distruggerlo
+            gameObject.SetActive(false);
 
             Rigidbody2D rb = collision.gameObject.GetComponent<Rigidbody2D>();
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, 6f);
+
+            if (rb != null)
+            {
+                rb.linearVelocity = new Vector2(
+                    rb.linearVelocity.x,
+                    6f
+                );
+            }
         }
         else
         {

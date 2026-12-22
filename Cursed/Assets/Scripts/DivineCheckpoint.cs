@@ -9,7 +9,8 @@ public class DivineCheckpoint : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (activated) return;
+        if (activated)
+            return;
 
         if (collision.CompareTag("Player"))
         {
@@ -17,8 +18,10 @@ public class DivineCheckpoint : MonoBehaviour
 
             gameManager.SetDivineCheckpoint(transform.position);
 
-            Debug.Log("DivineCheckpoint raggiunto!");
+            // Il Divine Checkpoint scompare
+            gameObject.SetActive(false);
+
+            Debug.Log("Divine Checkpoint raccolto!");
         }
     }
 }
-

@@ -1,7 +1,8 @@
 
 using UnityEngine;
 using System.Collections;
-public class ButtonController : MonoBehaviour
+
+public class ButtonController : LevelResettable
 {
     public GameObject buttonUp;
     public GameObject buttonDown;
@@ -14,28 +15,52 @@ public class ButtonController : MonoBehaviour
 
     private bool pressed = false;
 
-    private void OnTriggerEnter2D(Collider2D collision)
-{
-    if (pressed) return;
+    private bool initialButtonUp;
+    private bool initialButtonDown;
 
-    if (collision.CompareTag("Player"))
+    public override void SaveInitialState()
     {
-        pressed = true;
+        base.SaveInitialState();
 
-        buttonUp.SetActive(false);
-        buttonDown.SetActive(true);
+        pressed = false;
 
-        Time.timeScale = 0f;
-
-        cameraFollow.FocusOnDoor(doorCameraPoint, cameraDuration);
-
-        StartCoroutine(OpenDoorDelayed());
+        initialButtonUp = buttonUp.activeSelf;
+        initialButtonDown = buttonDown.activeSelf;
     }
-}
 
-private IEnumerator OpenDoorDelayed()
-{
-    yield return new WaitForSecondsRealtime(1f);
-    linkedDoor.OpenDoor();
-}
+    protected override void OnReset()
+    {
+        StopAllCoroutines();
+
+        pressed = false;
+
+        buttonUp.SetActive(initialButtonUp);
+        buttonDown.SetActive(initialButtonDown);
+    }
+
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (pressed) return;
+
+        if (collision.CompareTag("Player"))
+        {
+            pressed = true;
+
+            buttonUp.SetActive(false);
+            buttonDown.SetActive(true);
+
+            Time.timeScale = 0f;
+
+            cameraFollow.FocusOnDoor(doorCameraPoint, cameraDuration);
+
+            StartCoroutine(OpenDoorDelayed());
+        }
+    }
+
+    private IEnumerator OpenDoorDelayed()
+    {
+        yield return new WaitForSecondsRealtime(1f);
+
+        linkedDoor.OpenDoor();
+    }
 }
